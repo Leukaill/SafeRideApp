@@ -20,6 +20,8 @@ export function BottomNav({ activeTab, onTabChange }: BottomNavProps) {
     onTabChange(tabId);
     if (tabId === 'track') {
       setLocation('/live-tracking');
+    } else if (tabId === 'profile') {
+      setLocation('/settings');
     }
   };
 

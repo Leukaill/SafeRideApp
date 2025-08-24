@@ -10,25 +10,25 @@ export default function ManagerDashboard() {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState('home');
 
-  const { data: routes = [] } = useQuery({
+  const { data: routes = [] } = useQuery<any[]>({
     queryKey: ['/api/routes'],
     enabled: !!user,
   });
 
-  const { data: trips = [] } = useQuery({
+  const { data: trips = [] } = useQuery<any[]>({
     queryKey: ['/api/trips'],
     enabled: !!user,
   });
 
-  const { data: alerts = [] } = useQuery({
+  const { data: alerts = [] } = useQuery<any[]>({
     queryKey: ['/api/alerts'],
     enabled: !!user,
   });
 
-  const activeTrips = trips.filter((trip: any) => trip.status === 'active');
-  const completedTrips = trips.filter((trip: any) => trip.status === 'completed');
-  const delayedTrips = trips.filter((trip: any) => trip.status === 'delayed');
-  const unreadAlerts = alerts.filter((alert: any) => !alert.isRead);
+  const activeTrips = trips.filter((trip) => trip.status === 'active');
+  const completedTrips = trips.filter((trip) => trip.status === 'completed');
+  const delayedTrips = trips.filter((trip) => trip.status === 'delayed');
+  const unreadAlerts = alerts.filter((alert) => !alert.isRead);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -140,7 +140,7 @@ export default function ManagerDashboard() {
             </div>
           ) : (
             <div className="space-y-3">
-              {trips.slice(0, 3).map((trip: any) => (
+              {trips.slice(0, 3).map((trip) => (
                 <div key={trip.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl" data-testid={`trip-${trip.id}`}>
                   <div className="flex items-center space-x-3">
                     <div className="w-10 h-10 bg-ios-blue rounded-xl flex items-center justify-center">
@@ -192,7 +192,7 @@ export default function ManagerDashboard() {
             </div>
           ) : (
             <div className="space-y-3">
-              {alerts.slice(0, 3).map((alert: any) => (
+              {alerts.slice(0, 3).map((alert) => (
                 <div key={alert.id} className="flex items-start space-x-3 p-3 bg-gray-50 rounded-xl" data-testid={`alert-${alert.id}`}>
                   <div className="w-8 h-8 bg-ios-orange bg-opacity-20 rounded-full flex items-center justify-center mt-1">
                     <AlertTriangle className="w-4 h-4 text-ios-orange" />

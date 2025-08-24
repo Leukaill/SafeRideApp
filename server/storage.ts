@@ -63,6 +63,42 @@ export class MemStorage implements IStorage {
     this.trips = new Map();
     this.attendance = new Map();
     this.alerts = new Map();
+    
+    // Initialize with demo data
+    this.initializeDemoData();
+  }
+
+  private initializeDemoData() {
+    // Create a demo route
+    const demoRoute: Route = {
+      id: 'route-demo-1',
+      name: 'Central School Route A',
+      description: 'Main route covering downtown area',
+      driverId: null,
+      busNumber: 'BUS-001',
+      stops: [
+        { id: 'stop-1', name: 'Main Street', location: 'Main St & 1st Ave', time: '7:30 AM', order: 1 },
+        { id: 'stop-2', name: 'Park Avenue', location: 'Park Ave & Oak St', time: '7:45 AM', order: 2 },
+        { id: 'stop-3', name: 'School Entrance', location: 'Central School Main Gate', time: '8:00 AM', order: 3 }
+      ],
+      isActive: true
+    };
+    this.routes.set(demoRoute.id, demoRoute);
+
+    // Create demo trip
+    const demoTrip: Trip = {
+      id: 'trip-demo-1',
+      routeId: 'route-demo-1',
+      driverId: 'driver-demo-1',
+      status: 'active',
+      startTime: new Date(Date.now() - 30 * 60 * 1000), // Started 30 minutes ago
+      endTime: null,
+      currentLocation: 'Main St & 2nd Ave - Approaching Park Avenue',
+      estimatedArrival: new Date(Date.now() + 15 * 60 * 1000), // ETA in 15 minutes
+      notes: null,
+      createdAt: new Date()
+    };
+    this.trips.set(demoTrip.id, demoTrip);
   }
 
   // User operations
@@ -78,7 +114,79 @@ export class MemStorage implements IStorage {
     const id = randomUUID();
     const user: User = { ...insertUser, id, createdAt: new Date() };
     this.users.set(id, user);
+    
+    // Add demo children if this is a parent
+    if (user.role === 'parent') {
+      this.addDemoChildrenForParent(user.id);
+    }
+    
     return user;
+  }
+
+  private addDemoChildrenForParent(parentId: string) {
+    const demoChildren: Student[] = [
+      {
+        id: randomUUID(),
+        name: 'Emma Johnson',
+        grade: '3rd Grade',
+        parentId,
+        routeId: 'route-demo-1',
+        pickupLocation: 'Main Street Stop',
+        dropoffLocation: 'Central School',
+        isActive: true
+      },
+      {
+        id: randomUUID(),
+        name: 'Liam Johnson',
+        grade: '1st Grade',
+        parentId,
+        routeId: 'route-demo-1',
+        pickupLocation: 'Main Street Stop',
+        dropoffLocation: 'Central School',
+        isActive: true
+      }
+    ];
+    
+    demoChildren.forEach(child => {
+      this.students.set(child.id, child);
+      
+      // Create demo attendance for active trip
+      const demoAttendance: Attendance = {
+        id: randomUUID(),
+        tripId: 'trip-demo-1',
+        studentId: child.id,
+        status: 'boarding',
+        timestamp: new Date(Date.now() - 25 * 60 * 1000), // Boarded 25 minutes ago
+        location: 'Main Street Stop'
+      };
+      this.attendance.set(demoAttendance.id, demoAttendance);
+    });
+    
+    // Create demo alerts for parent
+    const demoAlerts: Alert[] = [
+      {
+        id: randomUUID(),
+        type: 'pickup',
+        message: 'Emma and Liam have been picked up at Main Street Stop',
+        isRead: false,
+        recipientId: parentId,
+        tripId: 'trip-demo-1',
+        createdAt: new Date(Date.now() - 25 * 60 * 1000)
+      },
+      {
+        id: randomUUID(),
+        type: 'general',
+        message: 'Bus is running on schedule. ETA: 8:00 AM',
+        isRead: false,
+        recipientId: parentId,
+        tripId: 'trip-demo-1',
+        createdAt: new Date(Date.now() - 10 * 60 * 1000)
+      }
+    ];
+    
+    demoAlerts.forEach(alert => {
+      this.alerts.set(alert.id, alert);
+    });
   }
 
   async updateUser(id: string, updates: Partial<User>): Promise<User | undefined> {
@@ -100,7 +208,14 @@ export class MemStorage implements IStorage {
 
   async createStudent(insertStudent: InsertStudent): Promise<Student> {
     const id = randomUUID();
-    const student: Student = { ...insertStudent, id };
+    const student: Student = { 
+      ...insertStudent, 
+      id,
+      isActive: insertStudent.isActive ?? true,
+      routeId: insertStudent.routeId ?? null,
+      pickupLocation: insertStudent.pickupLocation ?? null,
+      dropoffLocation: insertStudent.dropoffLocation ?? null
+    };
     this.students.set(id, student);
     return student;
   }
@@ -128,7 +243,15 @@ export class MemStorage implements IStorage {
 
   async createRoute(insertRoute: InsertRoute): Promise<Route> {
     const id = randomUUID();
-    const route: Route = { ...insertRoute, id };
+    const route: Route = { 
+      ...insertRoute, 
+      id,
+      description: insertRoute.description ?? null,
+      driverId: insertRoute.driverId ?? null,
+      busNumber: insertRoute.busNumber ?? null,
+      stops: insertRoute.stops ?? null,
+      isActive: insertRoute.isActive ?? true
+    };
     this.routes.set(id, route);
     return route;
   }
@@ -170,7 +293,16 @@ export class MemStorage implements IStorage {
 
   async createTrip(insertTrip: InsertTrip): Promise<Trip> {
     const id = randomUUID();
-    const trip: Trip = { ...insertTrip, id, createdAt: new Date() };
+    const trip: Trip = { 
+      ...insertTrip, 
+      id, 
+      createdAt: new Date(),
+      startTime: insertTrip.startTime ?? null,
+      endTime: insertTrip.endTime ?? null,
+      currentLocation: insertTrip.currentLocation ?? null,
+      estimatedArrival: insertTrip.estimatedArrival ?? null,
+      notes: insertTrip.notes ?? null
+    };
     this.trips.set(id, trip);
     return trip;
   }
@@ -190,7 +322,12 @@ export class MemStorage implements IStorage {
 
   async createAttendance(insertAttendance: InsertAttendance): Promise<Attendance> {
     const id = randomUUID();
-    const attendance: Attendance = { ...insertAttendance, id, timestamp: new Date() };
+    const attendance: Attendance = { 
+      ...insertAttendance, 
+      id, 
+      timestamp: new Date(),
+      location: insertAttendance.location ?? null
+    };
     this.attendance.set(id, attendance);
     return attendance;
   }
@@ -216,7 +353,14 @@ export class MemStorage implements IStorage {
 
   async createAlert(insertAlert: InsertAlert): Promise<Alert> {
     const id = randomUUID();
-    const alert: Alert = { ...insertAlert, id, createdAt: new Date() };
+    const alert: Alert = { 
+      ...insertAlert, 
+      id, 
+      createdAt: new Date(),
+      tripId: insertAlert.tripId ?? null,
+      isRead: insertAlert.isRead ?? false,
+      recipientId: insertAlert.recipientId ?? null
+    };
     this.alerts.set(id, alert);
     return alert;
   }

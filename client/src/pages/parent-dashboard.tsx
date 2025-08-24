@@ -1,33 +1,34 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, Bus, MapPin, Clock, CheckCircle } from "lucide-react";
+import { Bell, Bus, MapPin, Clock, CheckCircle, Settings, Heart } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { BottomNav } from "@/components/bottom-nav";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useLocation } from "wouter";
+import type { Trip, Student, Alert } from "@shared/schema";
 
 export default function ParentDashboard() {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState('home');
   const [, setLocation] = useLocation();
 
-  const { data: students = [] } = useQuery({
+  const { data: students = [] } = useQuery<Student[]>({
     queryKey: ['/api/students'],
     enabled: !!user,
   });
 
-  const { data: trips = [] } = useQuery({
+  const { data: trips = [] } = useQuery<Trip[]>({
     queryKey: ['/api/trips'],
     enabled: !!user,
   });
 
-  const { data: alerts = [] } = useQuery({
+  const { data: alerts = [] } = useQuery<Alert[]>({
     queryKey: ['/api/alerts'],
     enabled: !!user,
   });
 
-  const activeTrips = trips.filter((trip: any) => trip.status === 'active');
+  const activeTrips = trips.filter((trip) => trip.status === 'active');
   const recentAlerts = alerts.slice(0, 3);
 
   const formatTime = (date: string | Date) => {
@@ -82,18 +83,59 @@ export default function ParentDashboard() {
               })}
             </p>
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="w-10 h-10 bg-white bg-opacity-20 rounded-full text-white hover:bg-white hover:bg-opacity-30"
-            data-testid="button-notifications"
-          >
-            <Bell className="w-5 h-5" />
-          </Button>
+          <div className="flex items-center space-x-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setLocation('/settings')}
+              className="w-10 h-10 bg-white bg-opacity-20 rounded-full text-white hover:bg-white hover:bg-opacity-30"
+              data-testid="button-settings"
+            >
+              <Settings className="w-5 h-5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="w-10 h-10 bg-white bg-opacity-20 rounded-full text-white hover:bg-white hover:bg-opacity-30"
+              data-testid="button-notifications"
+            >
+              <Bell className="w-5 h-5" />
+              {recentAlerts.filter(alert => !alert.isRead).length > 0 && (
+                <div className="absolute -top-1 -right-1 w-3 h-3 bg-ios-red rounded-full" />
+              )}
+            </Button>
+          </div>
         </div>
       </div>
 
       <div className="p-4 space-y-4">
+        {/* Quick Stats */}
+        <div className="grid grid-cols-3 gap-3">
+          <div className="bg-white rounded-xl p-3 shadow-ios text-center" data-testid="stat-children">
+            <div className="w-8 h-8 bg-ios-blue bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-2">
+              <Heart className="w-4 h-4 text-ios-blue" />
+            </div>
+            <p className="text-lg font-bold text-ios-text">{students.length}</p>
+            <p className="text-xs text-ios-text-secondary">Children</p>
+          </div>
+          
+          <div className="bg-white rounded-xl p-3 shadow-ios text-center" data-testid="stat-active-trips">
+            <div className="w-8 h-8 bg-ios-green bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-2">
+              <Bus className="w-4 h-4 text-ios-green" />
+            </div>
+            <p className="text-lg font-bold text-ios-text">{activeTrips.length}</p>
+            <p className="text-xs text-ios-text-secondary">Active Trips</p>
+          </div>
+          
+          <div className="bg-white rounded-xl p-3 shadow-ios text-center" data-testid="stat-alerts">
+            <div className="w-8 h-8 bg-ios-orange bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-2">
+              <Bell className="w-4 h-4 text-ios-orange" />
+            </div>
+            <p className="text-lg font-bold text-ios-text">{recentAlerts.filter(alert => !alert.isRead).length}</p>
+            <p className="text-xs text-ios-text-secondary">New Alerts</p>
+          </div>
+        </div>
+
         {/* Active Trips */}
         <div className="bg-white rounded-2xl p-4 shadow-ios" data-testid="card-active-trips">
           <div className="flex items-center justify-between mb-3">
@@ -110,7 +152,7 @@ export default function ParentDashboard() {
             </div>
           ) : (
             <div className="space-y-3">
-              {activeTrips.map((trip: any) => (
+              {activeTrips.map((trip) => (
                 <div key={trip.id} className="flex items-center space-x-3 p-3 bg-gray-50 rounded-xl" data-testid={`trip-${trip.id}`}>
                   <div className="w-12 h-12 bg-ios-blue rounded-xl flex items-center justify-center">
                     <Bus className="text-white" />
@@ -163,7 +205,7 @@ export default function ParentDashboard() {
             </div>
           ) : (
             <div className="space-y-3">
-              {students.map((student: any) => (
+              {students.map((student) => (
                 <div key={student.id} className="flex items-center space-x-3" data-testid={`student-${student.id}`}>
                   <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center">
                     <span className="text-sm font-medium">
@@ -207,7 +249,7 @@ export default function ParentDashboard() {
             </div>
           ) : (
             <div className="space-y-3">
-              {recentAlerts.map((alert: any) => (
+              {recentAlerts.map((alert) => (
                 <div key={alert.id} className="flex items-start space-x-3" data-testid={`alert-${alert.id}`}>
                   <div className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center mt-1">
                     {getAlertIcon(alert.type)}

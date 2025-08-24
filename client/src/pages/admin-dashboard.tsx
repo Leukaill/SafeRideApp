@@ -10,18 +10,18 @@ export default function AdminDashboard() {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState('home');
 
-  const { data: routes = [] } = useQuery({
+  const { data: routes = [] } = useQuery<any[]>({
     queryKey: ['/api/routes'],
     enabled: !!user,
   });
 
-  const { data: trips = [] } = useQuery({
+  const { data: trips = [] } = useQuery<any[]>({
     queryKey: ['/api/trips'],
     enabled: !!user,
   });
 
-  const activeRoutes = routes.filter((route: any) => route.isActive);
-  const activeTrips = trips.filter((trip: any) => trip.status === 'active');
+  const activeRoutes = routes.filter((route) => route.isActive);
+  const activeTrips = trips.filter((trip) => trip.status === 'active');
 
   return (
     <div className="min-h-screen bg-ios-bg pb-20" data-testid="admin-dashboard">
@@ -93,7 +93,7 @@ export default function AdminDashboard() {
             </div>
           ) : (
             <div className="space-y-3">
-              {routes.slice(0, 3).map((route: any) => (
+              {routes.slice(0, 3).map((route) => (
                 <div key={route.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl" data-testid={`route-${route.id}`}>
                   <div className="flex items-center space-x-3">
                     <div className="w-10 h-10 bg-ios-blue rounded-xl flex items-center justify-center">

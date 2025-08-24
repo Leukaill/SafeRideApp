@@ -14,18 +14,18 @@ export default function DriverDashboard() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: routes = [] } = useQuery({
+  const { data: routes = [] } = useQuery<any[]>({
     queryKey: ['/api/routes'],
     enabled: !!user,
   });
 
-  const { data: trips = [] } = useQuery({
+  const { data: trips = [] } = useQuery<any[]>({
     queryKey: ['/api/trips'],
     enabled: !!user,
   });
 
-  const activeTrips = trips.filter((trip: any) => trip.status === 'active');
-  const driverRoutes = routes.filter((route: any) => route.driverId === user?.id);
+  const activeTrips = trips.filter((trip) => trip.status === 'active');
+  const driverRoutes = routes.filter((route) => route.driverId === user?.id);
 
   const startTripMutation = useMutation({
     mutationFn: async (routeId: string) => {

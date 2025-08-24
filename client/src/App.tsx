@@ -13,6 +13,7 @@ import DriverDashboard from "@/pages/driver-dashboard";
 import AdminDashboard from "@/pages/admin-dashboard";
 import ManagerDashboard from "@/pages/manager-dashboard";
 import LiveTracking from "@/pages/live-tracking";
+import Settings from "@/pages/settings";
 
 function Router() {
   return (
@@ -25,6 +26,7 @@ function Router() {
       <Route path="/admin-dashboard" component={AdminDashboard} />
       <Route path="/manager-dashboard" component={ManagerDashboard} />
       <Route path="/live-tracking" component={LiveTracking} />
+      <Route path="/settings" component={Settings} />
       <Route component={NotFound} />
     </Switch>
   );

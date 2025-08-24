@@ -168,14 +168,36 @@ export default function LiveTracking() {
           </div>
         )}
 
-        {/* Emergency Button */}
-        <Button
-          className="w-full mt-4 bg-ios-red hover:bg-ios-red/90 text-white py-3 rounded-xl font-semibold card-hover"
-          data-testid="button-report-issue"
-        >
-          <AlertTriangle className="w-4 h-4 mr-2" />
-          Report Issue
-        </Button>
+        {/* Action Buttons */}
+        <div className="grid grid-cols-2 gap-3 mt-4">
+          <Button
+            onClick={() => {
+              if (currentTrip) {
+                // In real app, this would call emergency services or school
+                alert('Emergency alert sent to school administration and driver.');
+              }
+            }}
+            className="bg-ios-red hover:bg-ios-red/90 text-white py-3 rounded-xl font-semibold card-hover"
+            data-testid="button-emergency"
+          >
+            <AlertTriangle className="w-4 h-4 mr-2" />
+            Emergency
+          </Button>
+          
+          <Button
+            onClick={() => {
+              if (currentTrip) {
+                alert('Issue reported to school administration.');
+              }
+            }}
+            variant="outline"
+            className="border-ios-blue text-ios-blue py-3 rounded-xl font-semibold card-hover"
+            data-testid="button-report-issue"
+          >
+            <Bus className="w-4 h-4 mr-2" />
+            Report Issue
+          </Button>
+        </div>
       </div>
     </div>
   );
