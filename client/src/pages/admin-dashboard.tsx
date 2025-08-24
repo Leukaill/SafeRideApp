@@ -46,7 +46,7 @@ export default function AdminDashboard() {
       <div className="p-4 space-y-4">
         {/* Overview Stats */}
         <div className="grid grid-cols-2 gap-4">
-          <div className="bg-white rounded-2xl p-4 shadow-ios" data-testid="stat-active-routes">
+          <div className="bg-card rounded-2xl p-4 shadow-ios" data-testid="stat-active-routes">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-ios-blue bg-opacity-20 rounded-full flex items-center justify-center">
                 <RouteIcon className="w-5 h-5 text-ios-blue" />
@@ -58,7 +58,7 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl p-4 shadow-ios" data-testid="stat-active-trips">
+          <div className="bg-card rounded-2xl p-4 shadow-ios" data-testid="stat-active-trips">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-ios-green bg-opacity-20 rounded-full flex items-center justify-center">
                 <UserCheck className="w-5 h-5 text-ios-green" />
@@ -72,7 +72,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Route Management */}
-        <div className="bg-white rounded-2xl p-4 shadow-ios" data-testid="card-route-management">
+        <div className="bg-card rounded-2xl p-4 shadow-ios" data-testid="card-route-management">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-semibold">Route Management</h3>
             <Button
@@ -124,7 +124,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Driver Management */}
-        <div className="bg-white rounded-2xl p-4 shadow-ios" data-testid="card-driver-management">
+        <div className="bg-card rounded-2xl p-4 shadow-ios" data-testid="card-driver-management">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-semibold">Driver Management</h3>
             <Button

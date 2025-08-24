@@ -111,7 +111,7 @@ export default function ParentDashboard() {
       <div className="p-4 space-y-4">
         {/* Quick Stats */}
         <div className="grid grid-cols-3 gap-3">
-          <div className="bg-white rounded-xl p-3 shadow-ios text-center" data-testid="stat-children">
+          <div className="bg-card rounded-xl p-3 shadow-ios text-center" data-testid="stat-children">
             <div className="w-8 h-8 bg-ios-blue bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-2">
               <Heart className="w-4 h-4 text-ios-blue" />
             </div>
@@ -119,7 +119,7 @@ export default function ParentDashboard() {
             <p className="text-xs text-ios-text-secondary">Children</p>
           </div>
           
-          <div className="bg-white rounded-xl p-3 shadow-ios text-center" data-testid="stat-active-trips">
+          <div className="bg-card rounded-xl p-3 shadow-ios text-center" data-testid="stat-active-trips">
             <div className="w-8 h-8 bg-ios-green bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-2">
               <Bus className="w-4 h-4 text-ios-green" />
             </div>
@@ -127,7 +127,7 @@ export default function ParentDashboard() {
             <p className="text-xs text-ios-text-secondary">Active Trips</p>
           </div>
           
-          <div className="bg-white rounded-xl p-3 shadow-ios text-center" data-testid="stat-alerts">
+          <div className="bg-card rounded-xl p-3 shadow-ios text-center" data-testid="stat-alerts">
             <div className="w-8 h-8 bg-ios-orange bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-2">
               <Bell className="w-4 h-4 text-ios-orange" />
             </div>
@@ -137,7 +137,7 @@ export default function ParentDashboard() {
         </div>
 
         {/* Active Trips */}
-        <div className="bg-white rounded-2xl p-4 shadow-ios" data-testid="card-active-trips">
+        <div className="bg-card rounded-2xl p-4 shadow-ios" data-testid="card-active-trips">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-semibold">Active Trips</h3>
             {activeTrips.length > 0 && (
@@ -189,7 +189,7 @@ export default function ParentDashboard() {
         </div>
 
         {/* My Children */}
-        <div className="bg-white rounded-2xl p-4 shadow-ios" data-testid="card-my-children">
+        <div className="bg-card rounded-2xl p-4 shadow-ios" data-testid="card-my-children">
           <h3 className="font-semibold mb-3">My Children</h3>
           
           {students.length === 0 ? (
@@ -240,7 +240,7 @@ export default function ParentDashboard() {
         </div>
 
         {/* Recent Alerts */}
-        <div className="bg-white rounded-2xl p-4 shadow-ios" data-testid="card-recent-updates">
+        <div className="bg-card rounded-2xl p-4 shadow-ios" data-testid="card-recent-updates">
           <h3 className="font-semibold mb-3">Recent Updates</h3>
           
           {recentAlerts.length === 0 ? (

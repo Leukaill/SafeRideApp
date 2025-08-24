@@ -141,7 +141,7 @@ export default function DriverDashboard() {
 
       <div className="p-4 space-y-4">
         {/* Trip Controls */}
-        <div className="bg-white rounded-2xl p-4 shadow-ios" data-testid="card-trip-controls">
+        <div className="bg-card rounded-2xl p-4 shadow-ios" data-testid="card-trip-controls">
           <h3 className="font-semibold mb-3">Trip Controls</h3>
           
           <div className="grid grid-cols-2 gap-3 mb-3">
@@ -178,7 +178,7 @@ export default function DriverDashboard() {
         </div>
 
         {/* Student Attendance */}
-        <div className="bg-white rounded-2xl p-4 shadow-ios" data-testid="card-student-attendance">
+        <div className="bg-card rounded-2xl p-4 shadow-ios" data-testid="card-student-attendance">
           <h3 className="font-semibold mb-3">Student Attendance</h3>
           
           <div className="text-center py-8 text-ios-text-secondary">
@@ -189,7 +189,7 @@ export default function DriverDashboard() {
         </div>
 
         {/* Route Information */}
-        <div className="bg-white rounded-2xl p-4 shadow-ios" data-testid="card-route-info">
+        <div className="bg-card rounded-2xl p-4 shadow-ios" data-testid="card-route-info">
           <h3 className="font-semibold mb-3">Today's Route</h3>
           
           {driverRoutes.length === 0 ? (
