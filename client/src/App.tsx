@@ -1,0 +1,48 @@
+import { Switch, Route } from "wouter";
+import { queryClient } from "./lib/queryClient";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { AuthProvider } from "@/hooks/use-auth";
+import NotFound from "@/pages/not-found";
+import Welcome from "@/pages/welcome";
+import SignUp from "@/pages/signup";
+import SignIn from "@/pages/signin";
+import ParentDashboard from "@/pages/parent-dashboard";
+import DriverDashboard from "@/pages/driver-dashboard";
+import AdminDashboard from "@/pages/admin-dashboard";
+import ManagerDashboard from "@/pages/manager-dashboard";
+import LiveTracking from "@/pages/live-tracking";
+
+function Router() {
+  return (
+    <Switch>
+      <Route path="/" component={Welcome} />
+      <Route path="/signup" component={SignUp} />
+      <Route path="/signin" component={SignIn} />
+      <Route path="/parent-dashboard" component={ParentDashboard} />
+      <Route path="/driver-dashboard" component={DriverDashboard} />
+      <Route path="/admin-dashboard" component={AdminDashboard} />
+      <Route path="/manager-dashboard" component={ManagerDashboard} />
+      <Route path="/live-tracking" component={LiveTracking} />
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <TooltipProvider>
+          <div className="max-w-md mx-auto bg-white min-h-screen">
+            <Toaster />
+            <Router />
+          </div>
+        </TooltipProvider>
+      </AuthProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;
