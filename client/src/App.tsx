@@ -14,6 +14,7 @@ import AdminDashboard from "@/pages/admin-dashboard";
 import ManagerDashboard from "@/pages/manager-dashboard";
 import LiveTracking from "@/pages/live-tracking";
 import Settings from "@/pages/settings";
+import Messages from "@/pages/messages";
 
 function Router() {
   return (
@@ -27,6 +28,7 @@ function Router() {
       <Route path="/manager-dashboard" component={ManagerDashboard} />
       <Route path="/live-tracking" component={LiveTracking} />
       <Route path="/settings" component={Settings} />
+      <Route path="/messages" component={Messages} />
       <Route component={NotFound} />
     </Switch>
   );

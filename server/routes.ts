@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserSchema, insertStudentSchema, insertRouteSchema, insertTripSchema, insertAttendanceSchema, insertAlertSchema } from "@shared/schema";
+import { insertUserSchema, insertStudentSchema, insertRouteSchema, insertTripSchema, insertAttendanceSchema, insertAlertSchema, insertMessageSchema } from "@shared/schema";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
@@ -264,6 +264,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Alert not found" });
       }
       res.json(alert);
+    } catch (error) {
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
+  // Message routes
+  app.get("/api/messages", authenticateToken, async (req: any, res) => {
+    try {
+      const messages = await storage.getMessagesByUser(req.user.userId);
+      res.json(messages);
+    } catch (error) {
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
+  app.get("/api/messages/conversation/:userId", authenticateToken, async (req: any, res) => {
+    try {
+      const { userId } = req.params;
+      const conversation = await storage.getConversationBetweenUsers(req.user.userId, userId);
+      res.json(conversation);
+    } catch (error) {
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
+  app.post("/api/messages", authenticateToken, async (req: any, res) => {
+    try {
+      const messageData = insertMessageSchema.parse({
+        ...req.body,
+        senderId: req.user.userId,
+      });
+      
+      const message = await storage.createMessage(messageData);
+      res.json(message);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid message data" });
+    }
+  });
+
+  app.put("/api/messages/:id/read", authenticateToken, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const message = await storage.markMessageAsRead(id);
+      if (!message) {
+        return res.status(404).json({ message: "Message not found" });
+      }
+      res.json(message);
+    } catch (error) {
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
+  app.get("/api/admins", authenticateToken, async (req: any, res) => {
+    try {
+      const admins = await storage.getAllAdmins();
+      res.json(admins.map(admin => ({
+        id: admin.id,
+        name: admin.name,
+        email: admin.email,
+        role: admin.role
+      })));
     } catch (error) {
       res.status(500).json({ message: "Server error" });
     }

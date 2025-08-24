@@ -4,7 +4,8 @@ import {
   Route, InsertRoute,
   Trip, InsertTrip,
   Attendance, InsertAttendance,
-  Alert, InsertAlert
+  Alert, InsertAlert,
+  Message, InsertMessage
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -46,6 +47,14 @@ export interface IStorage {
   getAlertsByUser(userId: string): Promise<Alert[]>;
   createAlert(alert: InsertAlert): Promise<Alert>;
   markAlertAsRead(id: string): Promise<Alert | undefined>;
+
+  // Message operations
+  getMessage(id: string): Promise<Message | undefined>;
+  getMessagesByUser(userId: string): Promise<Message[]>;
+  getConversationBetweenUsers(user1Id: string, user2Id: string): Promise<Message[]>;
+  createMessage(message: InsertMessage): Promise<Message>;
+  markMessageAsRead(id: string): Promise<Message | undefined>;
+  getAllAdmins(): Promise<User[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -55,6 +64,7 @@ export class MemStorage implements IStorage {
   private trips: Map<string, Trip>;
   private attendance: Map<string, Attendance>;
   private alerts: Map<string, Alert>;
+  private messages: Map<string, Message>;
 
   constructor() {
     this.users = new Map();
@@ -63,9 +73,11 @@ export class MemStorage implements IStorage {
     this.trips = new Map();
     this.attendance = new Map();
     this.alerts = new Map();
+    this.messages = new Map();
     
     // Initialize with demo data
     this.initializeDemoData();
+    this.createDemoAdmin();
   }
 
   private initializeDemoData() {
@@ -99,6 +111,20 @@ export class MemStorage implements IStorage {
       createdAt: new Date()
     };
     this.trips.set(demoTrip.id, demoTrip);
+  }
+
+  private createDemoAdmin() {
+    // Create a demo admin for messaging
+    const demoAdmin: User = {
+      id: 'admin-demo-1',
+      email: 'admin@saferide.school',
+      password: 'hashedpassword', // In real app, this would be properly hashed
+      name: 'Sarah Johnson',
+      phone: '+1-555-0123',
+      role: 'admin',
+      createdAt: new Date()
+    };
+    this.users.set(demoAdmin.id, demoAdmin);
   }
 
   // User operations
@@ -371,6 +397,51 @@ export class MemStorage implements IStorage {
     const updatedAlert = { ...alert, isRead: true };
     this.alerts.set(id, updatedAlert);
     return updatedAlert;
+  }
+
+  // Message operations
+  async getMessage(id: string): Promise<Message | undefined> {
+    return this.messages.get(id);
+  }
+
+  async getMessagesByUser(userId: string): Promise<Message[]> {
+    return Array.from(this.messages.values())
+      .filter(message => message.senderId === userId || message.recipientId === userId)
+      .sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
+  }
+
+  async getConversationBetweenUsers(user1Id: string, user2Id: string): Promise<Message[]> {
+    return Array.from(this.messages.values())
+      .filter(message => 
+        (message.senderId === user1Id && message.recipientId === user2Id) ||
+        (message.senderId === user2Id && message.recipientId === user1Id)
+      )
+      .sort((a, b) => (a.createdAt?.getTime() || 0) - (b.createdAt?.getTime() || 0));
+  }
+
+  async createMessage(insertMessage: InsertMessage): Promise<Message> {
+    const id = randomUUID();
+    const message: Message = { 
+      ...insertMessage, 
+      id, 
+      createdAt: new Date(),
+      isRead: insertMessage.isRead ?? false,
+      parentMessageId: insertMessage.parentMessageId ?? null
+    };
+    this.messages.set(id, message);
+    return message;
+  }
+
+  async markMessageAsRead(id: string): Promise<Message | undefined> {
+    const message = this.messages.get(id);
+    if (!message) return undefined;
+    const updatedMessage = { ...message, isRead: true };
+    this.messages.set(id, updatedMessage);
+    return updatedMessage;
+  }
+
+  async getAllAdmins(): Promise<User[]> {
+    return Array.from(this.users.values()).filter(user => user.role === 'admin');
   }
 }
 
